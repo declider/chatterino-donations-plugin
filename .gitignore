@@ -1,0 +1,6 @@
+data/config.json
+data/config.json.tmp
+data/config.json.broken
+/config.json
+/config.json.tmp
+/config.json.broken

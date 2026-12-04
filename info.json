@@ -1,0 +1,15 @@
+{
+  "$schema": "https://raw.githubusercontent.com/Chatterino/chatterino2/master/docs/plugin-info.schema.json",
+  "name": "Donations",
+  "description": "Shows new donations from DonationAlerts, DonateX, DonatePay and Donatty as styled messages in chat.",
+  "authors": ["declider"],
+  "homepage": "https://github.com/declider/chatterino-donations",
+  "tags": ["donationalerts", "donatex", "donatepay", "donatty", "donations", "alerts"],
+  "version": "1.4.1",
+  "license": "MIT",
+  "permissions": [
+    { "type": "Network" },
+    { "type": "FilesystemRead" },
+    { "type": "FilesystemWrite" }
+  ]
+}
