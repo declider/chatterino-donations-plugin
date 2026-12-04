@@ -253,18 +253,6 @@ Provider subcommands are registered with `api.command` and run as
 reconnect), `util.status_command` (status) and `util.connect_later` (delayed
 startup).
 
-## Tests
-
-The self-check needs only Lua 5.4, not Chatterino:
-
-```sh
-lua tests/test_init.lua init.lua
-```
-
-It stubs the Chatterino API, drives all four providers, and checks commands,
-message layout, and the shared helpers. The `config.json` it creates is
-gitignored.
-
 ## Notes and limitations
 
 - Chatterino's plugin API has no way to create a channel or a split. A channel
