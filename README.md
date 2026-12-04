@@ -17,20 +17,24 @@ This is a test donation
 
 ## Установка
 
-Скопируйте содержимое репозитория в каталог плагина
-`chatterino-donations-plugin`:
+1. Скачайте архив со страницы релизов:
+   <https://github.com/declider/chatterino-donations-plugin/releases/latest>
+   (файл `chatterino-donations-plugin.zip`).
+2. Распакуйте архив и переместите папку `chatterino-donations-plugin` в папку
+   плагинов Chatterino:
+   - Windows: `%APPDATA%\Chatterino2\Plugins\`
+   - Linux: `~/.local/share/chatterino/Plugins/`
+   - macOS: `~/Library/Application Support/Chatterino2/Plugins/`
+3. Внутри папки должны лежать `init.lua`, `info.json`, `util.lua` и папка
+   `providers/`.
+4. Включите плагин в **Настройки → Плагины**. Chatterino должен быть собран с
+   `CHATTERINO_PLUGINS` (официальные nightly/release сборки подходят).
 
-- Windows: `%APPDATA%\Chatterino2\Plugins\chatterino-donations-plugin\`
-- Linux: `~/.local/share/chatterino/Plugins/chatterino-donations-plugin/`
-- macOS: `~/Library/Application Support/Chatterino2/Plugins/chatterino-donations-plugin/`
-
-Внутри должны лежать `init.lua`, `info.json`, `util.lua` и папка `providers/`.
+При обновлении заменяйте файлы плагина, но не удаляйте
+`data/config.json` — в нём хранятся ваши токены.
 
 Если плагин уже был установлен как `donationalerts`, папку можно не
 переименовывать — конфиг в её `data/config.json` продолжит работать.
-
-Включите плагин в **Настройки → Плагины**. Chatterino должен быть собран с
-`CHATTERINO_PLUGINS` (официальные nightly/release сборки подходят).
 
 ## Настройка
 
@@ -50,14 +54,14 @@ This is a test donation
 2. В любом канале Chatterino выполните:
 
    ```
-   /da_app <client_id> [redirect_uri]
+   /donations da_app <client_id> [redirect_uri]
    ```
 
    `client_id` — ID приложения с сайта. `redirect_uri` необязателен, по
    умолчанию используется `http://localhost`.
-3. Выполните `/da_login` и откройте ссылку авторизации. Разрешите доступ.
+3. Выполните `/donations da_login` и откройте ссылку авторизации. Разрешите доступ.
    Браузер перейдёт на redirect URI (страница с ошибкой — это нормально).
-4. Выполните `/da_token` и передайте **либо** сам токен, **либо** полный URL
+4. Выполните `/donations da_token` и передайте **либо** сам токен, **либо** полный URL
    после редиректа
    (`https://example.com/callback#access_token=...&token_type=Bearer&...`).
    Плагин извлечёт токен и раскодирует его.
@@ -68,41 +72,47 @@ This is a test donation
 
 1. Откройте кабинет DonateX → **Настройки → API и доступ**, скопируйте внешний
    токен.
-2. Выполните `/dx_token <token>` в любом канале Chatterino.
+2. Выполните `/donations dx_token <token>` в любом канале Chatterino.
 
 ### DonatePay
 
 1. Откройте кабинет DonatePay → **API**, скопируйте API-ключ.
-2. Выполните `/dp_token <key>` в любом канале Chatterino.
+2. Выполните `/donations dp_token <key>` в любом канале Chatterino.
 
 ### Donatty
 
 1. Откройте <https://streamer.donatty.com/developers> и выпустите **секретный
    ключ** с правом `donations:read`. Скопируйте его сразу — он показывается
    только один раз.
-2. Выполните `/dt_token <key>` в любом канале Chatterino.
+2. Выполните `/donations dt_token <key>` в любом канале Chatterino.
 
 Ключи Donatty действуют 30, 90 или 365 дней. Когда ключ истечёт, выпустите новый
-и снова выполните `/dt_token`.
+и снова выполните `/donations dt_token`.
 
 ## Команды
 
+Все команды плагина начинаются с `/donations` — так они не мешаются с обычными
+командами Chatterino.
+
 | Команда | Описание |
 | --- | --- |
-| `/da_app <client_id> [redirect_uri]` | Сохраняет OAuth-приложение DonationAlerts. |
-| `/da_login` | Показывает ссылку авторизации DonationAlerts. |
-| `/da_token <token или URL>` | Сохраняет токен DonationAlerts и подключается. |
-| `/da_status` | Состояние DonationAlerts и целевой канал. |
-| `/dx_token <token>` | Сохраняет внешний токен DonateX и подключается. |
-| `/dx_status` | Состояние DonateX и целевой канал. |
-| `/dp_token <key>` | Сохраняет API-ключ DonatePay и подключается. |
-| `/dp_status` | Состояние DonatePay и целевой канал. |
-| `/dt_token <key>` | Сохраняет секретный ключ Donatty и подключается. |
-| `/dt_status` | Состояние Donatty и целевой канал. |
+| `/donations da_app <client_id> [redirect_uri]` | Сохраняет OAuth-приложение DonationAlerts. |
+| `/donations da_login` | Показывает ссылку авторизации DonationAlerts. |
+| `/donations da_token <token или URL>` | Сохраняет токен DonationAlerts и подключается. |
+| `/donations da_status` | Состояние DonationAlerts и целевой канал. |
+| `/donations dx_token <token>` | Сохраняет внешний токен DonateX и подключается. |
+| `/donations dx_status` | Состояние DonateX и целевой канал. |
+| `/donations dp_token <key>` | Сохраняет API-ключ DonatePay и подключается. |
+| `/donations dp_status` | Состояние DonatePay и целевой канал. |
+| `/donations dt_token <key>` | Сохраняет секретный ключ Donatty и подключается. |
+| `/donations dt_status` | Состояние Donatty и целевой канал. |
 | `/donations` | Состояние всех включённых провайдеров. |
 | `/donations test` | Отправляет один тестовый донат для проверки оформления. |
 | `/donations icons` | Включает или выключает логотипы платформ и сохраняет настройку. |
 | `/donations channel <name>` | Меняет целевой канал (`me` — текущий аккаунт). |
+
+Если вы пользовались старой версией, короткие команды `/da_*`, `/dx_*`,
+`/dp_*`, `/dt_*` больше не работают — используйте варианты из таблицы.
 
 После успешного рукопожатия каждый провайдер пишет `connected`, поэтому за
 `token saved, connecting...` следует реальное подтверждение (или ошибка).
@@ -233,7 +243,10 @@ return {
     defaults = { enabled = true }, -- ключи конфига провайдера
     start = function(api)
         -- api.config, api.save, api.log, api.later,
-        -- api.channel, api.target_name, api.post
+        -- api.channel, api.target_name, api.post, api.command
+        api.command("my_status", function(ctx)
+            ctx.channel:add_system_message("My Platform: status")
+        end)
         api.post({ id = "1", username = "Ivan", amount = 5, currency = "USD",
                    message = "hi", created_at = "..." })
     end,
@@ -243,8 +256,9 @@ return {
 
 Затем добавьте модуль в список `PROVIDERS` в начале `init.lua`. Ядро берёт на
 себя слияние конфига, отрисовку, логотипы, дедупликацию, поиск канала и
-`/donations`. Для стандартных команд используйте `util.token_command`
-(токен + переподключение), `util.status_command` (статус) и
+`/donations`. Подкоманды провайдера регистрируются через `api.command` и
+вызываются как `/donations <имя>`. Для стандартных команд используйте
+`util.token_command` (токен + переподключение), `util.status_command` (статус) и
 `util.connect_later` (отложенный старт).
 
 ## Тесты
@@ -271,7 +285,7 @@ lua tests/test_init.lua init.lua
   для того же доната повторно не показываются. Событие `donation.replayed` от
   Donatty намеренно показывается снова.
 - Токены DonationAlerts, полученные через implicit grant, нельзя обновить; если
-  токен истёк, выполните `/da_login` и `/da_token` заново. Токены DonateX и
+  токен истёк, выполните `/donations da_login` и `/donations da_token` заново. Токены DonateX и
   DonatePay долгоживущие. Ключи Donatty действуют 30, 90 или 365 дней; выпустите
-  новый и снова выполните `/dt_token`.
+  новый и снова выполните `/donations dt_token`.
 - Токены хранятся в открытом виде в каталоге данных плагина.

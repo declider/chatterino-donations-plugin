@@ -166,7 +166,7 @@ end
 
 local function final_disconnect(code, reason)
     state.fatal = true
-    local hint = "run /dt_token again with a fresh key"
+    local hint = "run /donations dt_token again with a fresh key"
     if code == 4504 then
         hint = "the key needs the donations:read scope"
     elseif code == 3504 then
@@ -220,7 +220,7 @@ local function open_socket(gen)
                             .. tostring(err.code)
                             .. " "
                             .. tostring(err.message)
-                            .. "). Run /dt_token with a key that has donations:read."
+                            .. "). Run /donations dt_token with a key that has donations:read."
                     )
                     return
                 end
@@ -239,7 +239,7 @@ local function open_socket(gen)
                         state.fatal = true
                         log(c2.LogLevel.Warning, "donatty: key has no donations channel")
                         system_message(
-                            "Donatty: key has no donations access. Add the donations:read scope and run /dt_token again."
+                            "Donatty: key has no donations access. Add the donations:read scope and run /donations dt_token again."
                         )
                     elseif not state.connected then
                         state.connected = true
@@ -290,7 +290,7 @@ end
 connect = function()
     cancel_reconnect()
     if config.access_token == nil or config.access_token == "" then
-        log(c2.LogLevel.Info, "no Donatty token configured, run /dt_token")
+        log(c2.LogLevel.Info, "no Donatty token configured, run /donations dt_token")
         return
     end
 
@@ -317,7 +317,7 @@ connect = function()
         end
         log(c2.LogLevel.Warning, "could not check Donatty key: " .. err)
         if util.is_auth_error(err) then
-            system_message("Donatty: authorization failed. Create a key with donations:read and run /dt_token.")
+            system_message("Donatty: authorization failed. Create a key with donations:read and run /donations dt_token.")
         else
             schedule_reconnect(30000)
         end
@@ -333,21 +333,21 @@ function M.start(c)
     util.token_command(
         core,
         config,
-        "/dt_token",
+        "dt_token",
         "Donatty",
-        "Usage: /dt_token <secret key with donations:read>",
+        "Usage: /donations dt_token <secret key with donations:read>",
         connect
     )
-    util.status_command(core, "Donatty", "/dt_status", M.status)
-    util.connect_later(core, config, "Donatty", "/dt_token", connect)
+    util.status_command(core, "Donatty", "dt_status", M.status)
+    util.connect_later(core, config, "Donatty", "dt_token", connect)
 end
 
 function M.status()
     return util.status(
         config,
         state.connected,
-        "/dt_token",
-        state.fatal and "connection failed (run /dt_token)"
+        "dt_token",
+        state.fatal and "connection failed (run /donations dt_token)"
     )
 end
 

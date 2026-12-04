@@ -87,7 +87,7 @@ local function open_socket(gen)
             if msg.id == 1 then
                 if msg.error then
                     log(c2.LogLevel.Warning, "centrifugo connect error: " .. json.stringify(msg.error))
-                    system_message("DonationAlerts: connection rejected. Run /da_login again.")
+                    system_message("DonationAlerts: connection rejected. Run /donations da_login again.")
                     return
                 end
                 if msg.result and msg.result.client then
@@ -117,7 +117,7 @@ local function open_socket(gen)
                         if util.is_auth_error(err) then
                             system_message(
                                 "DonationAlerts: subscription rejected. Make sure the app has the "
-                                    .. "oauth-user-show and oauth-donation-subscribe scopes, then run /da_login again."
+                                    .. "oauth-user-show and oauth-donation-subscribe scopes, then run /donations da_login again."
                             )
                         else
                             schedule_reconnect(30000)
@@ -130,7 +130,7 @@ local function open_socket(gen)
             if msg.id == 2 then
                 if msg.error then
                     log(c2.LogLevel.Warning, "channel subscription error: " .. json.stringify(msg.error))
-                    system_message("DonationAlerts: subscription rejected (" .. tostring(msg.error) .. "). Run /da_login again.")
+                    system_message("DonationAlerts: subscription rejected (" .. tostring(msg.error) .. "). Run /donations da_login again.")
                 elseif not state.connected then
                     state.connected = true
                     log(c2.LogLevel.Info, "subscribed to donation alerts")
@@ -162,7 +162,7 @@ end
 connect = function()
     cancel_reconnect()
     if config.access_token == nil or config.access_token == "" then
-        log(c2.LogLevel.Info, "no access token configured, run /da_login")
+        log(c2.LogLevel.Info, "no access token configured, run /donations da_login")
         return
     end
 
@@ -187,7 +187,7 @@ connect = function()
         end
         log(c2.LogLevel.Warning, "could not load user profile: " .. err)
         if util.is_auth_error(err) then
-            system_message("DonationAlerts: authorization failed (bad token or missing scopes). Run /da_login again.")
+            system_message("DonationAlerts: authorization failed (bad token or missing scopes). Run /donations da_login again.")
         else
             schedule_reconnect(30000)
         end
@@ -205,11 +205,11 @@ local function extract_token(input)
 end
 
 local function register_commands()
-    c2.register_command("/da_app", function(ctx)
+    core.command("da_app", function(ctx)
         local client_id = ctx.words and ctx.words[2]
         if client_id == nil or client_id == "" then
             ctx.channel:add_system_message(
-                "Usage: /da_app <client_id> [redirect_uri] — copy the app ID from donationalerts.com/application/clients."
+                "Usage: /donations da_app <client_id> [redirect_uri] — copy the app ID from donationalerts.com/application/clients."
             )
             return
         end
@@ -218,17 +218,17 @@ local function register_commands()
         config.redirect_uri = (ctx.words[3] and ctx.words[3] ~= "" and ctx.words[3]) or config.redirect_uri
         if core.save() then
             ctx.channel:add_system_message(
-                "DonationAlerts: app saved. Run /da_login to open the authorization page."
+                "DonationAlerts: app saved. Run /donations da_login to open the authorization page."
             )
         else
             ctx.channel:add_system_message("DonationAlerts: could not save config, check the Chatterino log.")
         end
     end)
 
-    c2.register_command("/da_login", function(ctx)
+    core.command("da_login", function(ctx)
         if config.client_id == nil or tostring(config.client_id) == "" then
             ctx.channel:add_system_message(
-                "DonationAlerts: register an app first, then run /da_app <client_id> [redirect_uri]."
+                "DonationAlerts: register an app first, then run /donations da_app <client_id> [redirect_uri]."
             )
             return
         end
@@ -254,7 +254,7 @@ local function register_commands()
                 },
                 {
                     type = "text",
-                    text = ", approve access, then run /da_token with the access_token from the redirect URL.",
+                    text = ", approve access, then run /donations da_token with the access_token from the redirect URL.",
                     trailing_space = false,
                 },
             },
@@ -264,14 +264,14 @@ local function register_commands()
     util.token_command(
         core,
         config,
-        "/da_token",
+        "da_token",
         "DonationAlerts",
-        "Usage: /da_token <access_token> — a bare token or the whole redirect URL both work.",
+        "Usage: /donations da_token <access_token> — a bare token or the whole redirect URL both work.",
         connect,
         extract_token
     )
 
-    util.status_command(core, "DonationAlerts", "/da_status", M.status)
+    util.status_command(core, "DonationAlerts", "da_status", M.status)
 end
 
 -- provider interface ---------------------------------------------------------
@@ -280,11 +280,11 @@ function M.start(c)
     core = c
     config = c.config
     register_commands()
-    util.connect_later(core, config, "DonationAlerts", "/da_login", connect)
+    util.connect_later(core, config, "DonationAlerts", "da_login", connect)
 end
 
 function M.status()
-    return util.status(config, state.connected, "/da_login")
+    return util.status(config, state.connected, "da_login")
 end
 
 return M

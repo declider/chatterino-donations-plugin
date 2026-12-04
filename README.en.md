@@ -17,20 +17,23 @@ shown on a new line.
 
 ## Install
 
-Copy the repository contents into a plugin folder named
-`chatterino-donations-plugin`:
+1. Download the archive from the releases page:
+   <https://github.com/declider/chatterino-donations-plugin/releases/latest>
+   (the file is `chatterino-donations-plugin.zip`).
+2. Unpack it and move the `chatterino-donations-plugin` folder into the
+   Chatterino plugins folder:
+   - Windows: `%APPDATA%\Chatterino2\Plugins\`
+   - Linux: `~/.local/share/chatterino/Plugins/`
+   - macOS: `~/Library/Application Support/Chatterino2/Plugins/`
+3. The folder must contain `init.lua`, `info.json`, `util.lua` and `providers/`.
+4. Enable the plugin in **Settings → Plugins**. Chatterino must be built with
+   `CHATTERINO_PLUGINS` (official nightly/release builds are).
 
-- Windows: `%APPDATA%\Chatterino2\Plugins\chatterino-donations-plugin\`
-- Linux: `~/.local/share/chatterino/Plugins/chatterino-donations-plugin/`
-- macOS: `~/Library/Application Support/Chatterino2/Plugins/chatterino-donations-plugin/`
-
-The folder must contain `init.lua`, `info.json`, `util.lua` and `providers/`.
+When updating, replace the plugin files but keep `data/config.json` — it holds
+your tokens.
 
 If the plugin was already installed as `donationalerts`, you can keep that
 folder name — the config in its `data/config.json` will keep working.
-
-Enable the plugin in **Settings → Plugins**. Chatterino must be built with
-`CHATTERINO_PLUGINS` (official nightly/release builds are).
 
 ## Setup
 
@@ -50,14 +53,14 @@ secret to store — only an app ID and a token.
 2. In any Chatterino channel run:
 
    ```
-   /da_app <client_id> [redirect_uri]
+   /donations da_app <client_id> [redirect_uri]
    ```
 
    `client_id` is the app ID from the site. `redirect_uri` is optional and
    defaults to `http://localhost`.
-3. Run `/da_login` and click the authorization link. Approve access. The
+3. Run `/donations da_login` and click the authorization link. Approve access. The
    browser lands on your redirect URI (an error page is fine).
-4. Run `/da_token` with **either** the bare token or the whole redirect URL
+4. Run `/donations da_token` with **either** the bare token or the whole redirect URL
    (`https://example.com/callback#access_token=...&token_type=Bearer&...`).
    The plugin extracts and URL-decodes the token.
 
@@ -67,40 +70,46 @@ DonateX has a simple external token, no OAuth dance:
 
 1. Open the DonateX cabinet → **Settings → API and access**, copy the external
    token.
-2. Run `/dx_token <token>` in any Chatterino channel.
+2. Run `/donations dx_token <token>` in any Chatterino channel.
 
 ### DonatePay
 
 1. Open the DonatePay cabinet → **API**, copy your API key.
-2. Run `/dp_token <key>` in any Chatterino channel.
+2. Run `/donations dp_token <key>` in any Chatterino channel.
 
 ### Donatty
 
 1. Open <https://streamer.donatty.com/developers> and issue a **secret key**
    with the `donations:read` scope. Copy it immediately — it is shown once.
-2. Run `/dt_token <key>` in any Chatterino channel.
+2. Run `/donations dt_token <key>` in any Chatterino channel.
 
 Donatty keys expire after 30, 90 or 365 days. When one expires, issue a new key
-and run `/dt_token` again.
+and run `/donations dt_token` again.
 
 ## Commands
 
+Every plugin command starts with `/donations`, so it stays out of the way of
+normal Chatterino commands.
+
 | Command | Description |
 | --- | --- |
-| `/da_app <client_id> [redirect_uri]` | Saves the DonationAlerts OAuth app. |
-| `/da_login` | Prints the DonationAlerts authorization link. |
-| `/da_token <token or URL>` | Saves a DonationAlerts token and connects. |
-| `/da_status` | DonationAlerts connection state and target channel. |
-| `/dx_token <token>` | Saves a DonateX external token and connects. |
-| `/dx_status` | DonateX connection state and target channel. |
-| `/dp_token <key>` | Saves a DonatePay API key and connects. |
-| `/dp_status` | DonatePay connection state and target channel. |
-| `/dt_token <key>` | Saves a Donatty secret key and connects. |
-| `/dt_status` | Donatty connection state and target channel. |
+| `/donations da_app <client_id> [redirect_uri]` | Saves the DonationAlerts OAuth app. |
+| `/donations da_login` | Prints the DonationAlerts authorization link. |
+| `/donations da_token <token or URL>` | Saves a DonationAlerts token and connects. |
+| `/donations da_status` | DonationAlerts connection state and target channel. |
+| `/donations dx_token <token>` | Saves a DonateX external token and connects. |
+| `/donations dx_status` | DonateX connection state and target channel. |
+| `/donations dp_token <key>` | Saves a DonatePay API key and connects. |
+| `/donations dp_status` | DonatePay connection state and target channel. |
+| `/donations dt_token <key>` | Saves a Donatty secret key and connects. |
+| `/donations dt_status` | Donatty connection state and target channel. |
 | `/donations` | Status of every enabled provider. |
 | `/donations test` | Posts one fake donation to check the layout. |
 | `/donations icons` | Toggle platform logos on/off and save the setting. |
 | `/donations channel <name>` | Post to a specific channel (`me` = current account). |
+
+If you used an older version, the short `/da_*`, `/dx_*`, `/dp_*`, `/dt_*`
+commands no longer exist — use the forms in the table above.
 
 Each provider prints a `connected` message after the handshake succeeds, so
 `token saved, connecting...` is followed by a real confirmation (or an error).
@@ -226,7 +235,10 @@ return {
     defaults = { enabled = true }, -- per-provider config keys
     start = function(api)
         -- api.config, api.save, api.log, api.later,
-        -- api.channel, api.target_name, api.post
+        -- api.channel, api.target_name, api.post, api.command
+        api.command("my_status", function(ctx)
+            ctx.channel:add_system_message("My Platform: status")
+        end)
         api.post({ id = "1", username = "Ivan", amount = 5, currency = "USD",
                    message = "hi", created_at = "..." })
     end,
@@ -235,9 +247,11 @@ return {
 ```
 
 Then add it to the `PROVIDERS` list at the top of `init.lua`. The core handles
-config merging, rendering, logos, dedupe, channel lookup and `/donations`. For
-standard commands use `util.token_command` (token + reconnect),
-`util.status_command` (status) and `util.connect_later` (delayed startup).
+config merging, rendering, logos, dedupe, channel lookup and `/donations`.
+Provider subcommands are registered with `api.command` and run as
+`/donations <name>`. For standard commands use `util.token_command` (token +
+reconnect), `util.status_command` (status) and `util.connect_later` (delayed
+startup).
 
 ## Tests
 
@@ -262,7 +276,7 @@ gitignored.
   events for the same donation are therefore not shown again. Donatty's
   `donation.replayed` event is deliberately shown again.
 - DonationAlerts implicit-grant tokens cannot be refreshed; if one expires, run
-  `/da_login` + `/da_token` again. DonateX and DonatePay tokens are long-lived.
+  `/donations da_login` + `/donations da_token` again. DonateX and DonatePay tokens are long-lived.
   Donatty keys expire after 30, 90 or 365 days; issue a new one and run
-  `/dt_token` again.
+  `/donations dt_token` again.
 - Tokens are stored in plain text in the plugin data directory.

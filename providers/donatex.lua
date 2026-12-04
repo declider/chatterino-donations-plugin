@@ -145,7 +145,7 @@ local function open_socket(url, gen)
 
             if not state.handshake_done and not state.warned then
                 state.warned = true
-                system_message("DonateX: connection closed before the handshake. Check the token and run /dx_token again.")
+                system_message("DonateX: connection closed before the handshake. Check the token and run /donations dx_token again.")
             end
 
             log(c2.LogLevel.Warning, "donatex websocket closed, reconnecting")
@@ -158,7 +158,7 @@ end
 connect = function()
     cancel_reconnect()
     if config.access_token == nil or config.access_token == "" then
-        log(c2.LogLevel.Info, "no DonateX token configured, run /dx_token")
+        log(c2.LogLevel.Info, "no DonateX token configured, run /donations dx_token")
         return
     end
 
@@ -190,7 +190,7 @@ connect = function()
         end
         log(c2.LogLevel.Warning, "donatex: negotiate failed: " .. err)
         if util.is_auth_error(err) then
-            system_message("DonateX: token rejected. Copy the external token from Settings -> API and run /dx_token.")
+            system_message("DonateX: token rejected. Copy the external token from Settings -> API and run /donations dx_token.")
         else
             schedule_reconnect(30000)
         end
@@ -206,17 +206,17 @@ function M.start(c)
     util.token_command(
         core,
         config,
-        "/dx_token",
+        "dx_token",
         "DonateX",
-        "Usage: /dx_token <external token from DonateX Settings -> API>",
+        "Usage: /donations dx_token <external token from DonateX Settings -> API>",
         connect
     )
-    util.status_command(core, "DonateX", "/dx_status", M.status)
-    util.connect_later(core, config, "DonateX", "/dx_token", connect)
+    util.status_command(core, "DonateX", "dx_status", M.status)
+    util.connect_later(core, config, "DonateX", "dx_token", connect)
 end
 
 function M.status()
-    return util.status(config, state.connected, "/dx_token")
+    return util.status(config, state.connected, "dx_token")
 end
 
 return M

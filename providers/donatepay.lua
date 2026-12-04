@@ -60,7 +60,7 @@ local function request_error(gen, err)
     end
     log(c2.LogLevel.Warning, "donatepay: could not get socket token: " .. err)
     if util.is_auth_error(err) then
-        system_message("DonatePay: token rejected. Copy the API key from the cabinet and run /dp_token.")
+        system_message("DonatePay: token rejected. Copy the API key from the cabinet and run /donations dp_token.")
     else
         schedule_reconnect(30000)
     end
@@ -139,7 +139,7 @@ local function open_socket(token, gen)
             if msg.id == 1 then
                 if msg.error then
                     log(c2.LogLevel.Warning, "donatepay: connect error: " .. json.stringify(msg.error))
-                    system_message("DonatePay: connection rejected. Check the API key with /dp_token.")
+                    system_message("DonatePay: connection rejected. Check the API key with /donations dp_token.")
                     return
                 end
                 if msg.result and msg.result.client then
@@ -159,7 +159,7 @@ local function open_socket(token, gen)
             if msg.id == 2 then
                 if msg.error then
                     log(c2.LogLevel.Warning, "donatepay: subscribe error: " .. json.stringify(msg.error))
-                    system_message("DonatePay: subscription rejected. Run /dp_token again.")
+                    system_message("DonatePay: subscription rejected. Run /donations dp_token again.")
                 elseif not state.connected then
                     state.connected = true
                     log(c2.LogLevel.Info, "subscribed to DonatePay notifications")
@@ -197,7 +197,7 @@ end
 connect = function()
     cancel_reconnect()
     if config.access_token == nil or config.access_token == "" then
-        log(c2.LogLevel.Info, "no DonatePay token configured, run /dp_token")
+        log(c2.LogLevel.Info, "no DonatePay token configured, run /donations dp_token")
         return
     end
 
@@ -225,7 +225,7 @@ connect = function()
         end
         log(c2.LogLevel.Warning, "could not load DonatePay profile: " .. err)
         if util.is_auth_error(err) then
-            system_message("DonatePay: authorization failed (bad token). Run /dp_token again.")
+            system_message("DonatePay: authorization failed (bad token). Run /donations dp_token again.")
         else
             schedule_reconnect(30000)
         end
@@ -289,17 +289,17 @@ function M.start(c)
     util.token_command(
         core,
         config,
-        "/dp_token",
+        "dp_token",
         "DonatePay",
-        "Usage: /dp_token <API key from the DonatePay cabinet>",
+        "Usage: /donations dp_token <API key from the DonatePay cabinet>",
         connect
     )
-    util.status_command(core, "DonatePay", "/dp_status", M.status)
-    util.connect_later(core, config, "DonatePay", "/dp_token", connect)
+    util.status_command(core, "DonatePay", "dp_status", M.status)
+    util.connect_later(core, config, "DonatePay", "dp_token", connect)
 end
 
 function M.status()
-    return util.status(config, state.connected, "/dp_token")
+    return util.status(config, state.connected, "dp_token")
 end
 
 return M

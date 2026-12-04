@@ -50,6 +50,9 @@ local seen_count = 0
 local test_seq = 0
 local local_seq = 0
 
+-- Provider subcommands, all reached through /donations <name>.
+local subcommands = {}
+
 local TEST_PROVIDER = { id = "test", name = "Test" }
 
 local HIGHLIGHTED = c2.MessageFlag and c2.MessageFlag.Highlighted
@@ -248,14 +251,15 @@ end
 
 local icon_cache = {}
 
--- Explicit spacing: Chatterino appends a trailing space to text elements by
--- default, which would double the separators below.
+-- Explicit spacing: Chatterino splits each text element on spaces and appends
+-- one trailing space per word. Keep element texts free of padding spaces so the
+-- words do not run together.
 local function text(value, color)
     return {
         type = "text",
         text = value,
         color = color,
-        trailing_space = false,
+        trailing_space = true,
     }
 end
 
@@ -311,10 +315,10 @@ local function donation_message(donation)
 
     local elements = {
         text("Donation", "#ffcf6a"),
-        text(" (" .. donation.platform .. ")", donation.platform_color or "text"),
-        text(" | ", SEPARATOR_COLOR),
+        text("(" .. donation.platform .. ")", donation.platform_color or "text"),
+        text("|", SEPARATOR_COLOR),
         text(username, "#ff7ab2"),
-        text(" | ", SEPARATOR_COLOR),
+        text("|", SEPARATOR_COLOR),
         text(amount, "text"),
     }
 
@@ -398,11 +402,27 @@ local function make_api(provider, provider_config)
         post = function(donation)
             return post_donation(provider, donation)
         end,
+        command = function(name, handler)
+            subcommands[name] = handler
+        end,
     }
 end
 
 c2.register_command("/donations", function(ctx)
-    if ctx.words and ctx.words[2] == "icons" then
+    local sub = ctx.words and ctx.words[2]
+    local handler = sub and subcommands[sub]
+    if handler then
+        -- Give the handler the usual words layout with the command at [1], so
+        -- existing token/argument helpers keep working.
+        local words = { ctx.words[1] }
+        for i = 3, #ctx.words do
+            words[#words + 1] = ctx.words[i]
+        end
+        handler({ words = words, channel = ctx.channel })
+        return
+    end
+
+    if sub == "icons" then
         if c2.Image == nil or c2.Image.from_url == nil then
             ctx.channel:add_system_message(
                 "Donations: this Chatterino build cannot render images, so platform logos are unavailable."

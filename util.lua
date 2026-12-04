@@ -39,9 +39,9 @@ function M.system_message(core, text)
     end
 end
 
--- Register a provider token command: save the token, then reconnect.
+-- Register a provider subcommand under /donations: save the token, reconnect.
 function M.token_command(core, config, command, name, usage, connect, transform)
-    c2.register_command(command, function(ctx)
+    core.command(command, function(ctx)
         local token = M.token(ctx.words)
         if transform then
             token = transform(token)
@@ -61,9 +61,9 @@ function M.token_command(core, config, command, name, usage, connect, transform)
     end)
 end
 
--- Register a provider status command.
+-- Register a provider status subcommand under /donations.
 function M.status_command(core, name, command, status)
-    c2.register_command(command, function(ctx)
+    core.command(command, function(ctx)
         local target = core.target_name() or "(no channel)"
         ctx.channel:add_system_message(name .. ": " .. status() .. ", target: " .. target)
     end)
