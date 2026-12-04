@@ -3,7 +3,7 @@
   "name": "Donations",
   "description": "Shows new donations from DonationAlerts, DonateX, DonatePay and Donatty as styled messages in chat.",
   "authors": ["declider"],
-  "homepage": "https://github.com/declider/chatterino-donations",
+  "homepage": "https://github.com/declider/chatterino-donations-plugin",
   "tags": ["donationalerts", "donatex", "donatepay", "donatty", "donations", "alerts"],
   "version": "1.4.1",
   "license": "MIT",
