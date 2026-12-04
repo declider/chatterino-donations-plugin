@@ -17,14 +17,17 @@ shown on a new line.
 
 ## Install
 
-Copy the contents of the `donationalerts` folder into a plugin folder named
-`donationalerts`:
+Copy the repository contents into a plugin folder named
+`chatterino-donations-plugin`:
 
-- Windows: `%APPDATA%\Chatterino2\Plugins\donationalerts\`
-- Linux: `~/.local/share/chatterino/Plugins/donationalerts/`
-- macOS: `~/Library/Application Support/Chatterino2/Plugins/donationalerts/`
+- Windows: `%APPDATA%\Chatterino2\Plugins\chatterino-donations-plugin\`
+- Linux: `~/.local/share/chatterino/Plugins/chatterino-donations-plugin/`
+- macOS: `~/Library/Application Support/Chatterino2/Plugins/chatterino-donations-plugin/`
 
 The folder must contain `init.lua`, `info.json`, `util.lua` and `providers/`.
+
+If the plugin was already installed as `donationalerts`, you can keep that
+folder name — the config in its `data/config.json` will keep working.
 
 Enable the plugin in **Settings → Plugins**. Chatterino must be built with
 `CHATTERINO_PLUGINS` (official nightly/release builds are).
@@ -33,7 +36,7 @@ Enable the plugin in **Settings → Plugins**. Chatterino must be built with
 
 All credentials are configured with chat commands — you never need to edit
 `config.json`. The plugin creates and updates it for you in
-`Plugins/donationalerts/data/config.json`.
+`Plugins/chatterino-donations-plugin/data/config.json`.
 
 ### DonationAlerts
 

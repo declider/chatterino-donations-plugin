@@ -17,14 +17,17 @@ This is a test donation
 
 ## Установка
 
-Скопируйте содержимое папки `donationalerts` в каталог плагина
-`donationalerts`:
+Скопируйте содержимое репозитория в каталог плагина
+`chatterino-donations-plugin`:
 
-- Windows: `%APPDATA%\Chatterino2\Plugins\donationalerts\`
-- Linux: `~/.local/share/chatterino/Plugins/donationalerts/`
-- macOS: `~/Library/Application Support/Chatterino2/Plugins/donationalerts/`
+- Windows: `%APPDATA%\Chatterino2\Plugins\chatterino-donations-plugin\`
+- Linux: `~/.local/share/chatterino/Plugins/chatterino-donations-plugin/`
+- macOS: `~/Library/Application Support/Chatterino2/Plugins/chatterino-donations-plugin/`
 
 Внутри должны лежать `init.lua`, `info.json`, `util.lua` и папка `providers/`.
+
+Если плагин уже был установлен как `donationalerts`, папку можно не
+переименовывать — конфиг в её `data/config.json` продолжит работать.
 
 Включите плагин в **Настройки → Плагины**. Chatterino должен быть собран с
 `CHATTERINO_PLUGINS` (официальные nightly/release сборки подходят).
@@ -33,7 +36,7 @@ This is a test donation
 
 Все ключи настраиваются командами в чате — вручную редактировать
 `config.json` не нужно. Плагин сам создаёт и обновляет файл
-`Plugins/donationalerts/data/config.json`.
+`Plugins/chatterino-donations-plugin/data/config.json`.
 
 ### DonationAlerts
 
