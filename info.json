@@ -5,7 +5,7 @@
   "authors": ["declider"],
   "homepage": "https://github.com/declider/chatterino-donations-plugin",
   "tags": ["donationalerts", "donatex", "donatepay", "donatty", "donations", "alerts"],
-  "version": "2.0.1",
+  "version": "2.0.2",
   "license": "MIT",
   "permissions": [
     { "type": "Network" },

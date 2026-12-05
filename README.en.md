@@ -268,3 +268,7 @@ startup).
   Donatty keys expire after 30, 90 or 365 days; issue a new one and run
   `/donations dt_token` again.
 - Tokens are stored in plain text in the plugin data directory.
+
+## License
+
+MIT. See [LICENSE](LICENSE).
