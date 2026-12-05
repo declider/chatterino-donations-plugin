@@ -58,6 +58,9 @@ local TEST_PROVIDER = { id = "test", name = "Test" }
 local HIGHLIGHTED = c2.MessageFlag and c2.MessageFlag.Highlighted
 local DONATION_USER_ID = "chatterino-donations"
 local SEPARATOR_COLOR = "#8a8f98"
+-- Elements with no render flags are skipped by Chatterino, so non-text
+-- elements (images, linebreaks) must carry at least one.
+local RENDER_FLAG = (c2.MessageElementFlag and (c2.MessageElementFlag.AlwaysShow or c2.MessageElementFlag.Misc)) or 1
 
 local function log(level, ...)
     c2.log(level, ...)
@@ -293,7 +296,7 @@ local function icon_element(provider)
     return {
         type = "image",
         image = cached,
-        flags = c2.MessageElementFlag and (c2.MessageElementFlag.AlwaysShow or c2.MessageElementFlag.Misc) or 1,
+        flags = RENDER_FLAG,
         tooltip = util.html_escape(provider.name),
     }
 end
@@ -329,7 +332,14 @@ local function donation_message(donation)
     if donation.message ~= nil and donation.message ~= "" then
         local message = util.clean(donation.message)
         plain = plain .. "\n" .. message
-        elements[#elements + 1] = { type = "linebreak", trailing_space = false }
+        -- Linebreak elements need at least one render flag; with no flags
+        -- Chatterino's hasAny(None) check skips them and the message stays on
+        -- one line.
+        elements[#elements + 1] = {
+            type = "linebreak",
+            flags = RENDER_FLAG,
+            trailing_space = false,
+        }
         elements[#elements + 1] = text(message, "text")
     end
 
