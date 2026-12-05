@@ -269,6 +269,10 @@ startup).
   `/donations dt_token` again.
 - Tokens are stored in plain text in the plugin data directory.
 
+## Credits
+
+Vibecoded end-to-end by **DeepSeek V4.1 Flash Free** (OpenCode).
+
 ## License
 
 MIT. See [LICENSE](LICENSE).
